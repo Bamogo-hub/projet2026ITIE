@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connexion — Plateforme de Saisie des Bénéficiaires Effectifs</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bleu:#0A2E5C; --bleu-clair:#1a4a8a; --bleu-fonce:#061d3d;
+      --or:#D4AF37; --or-clair:#f0d060;
+      --vert:#009933; --jaune:#FFCD00; --rouge:#CC0000;
+      --blanc:#ffffff; --gris-clair:#f4f7fc; --gris:#8896a6;
+      --border:#dce3ed; --radius:10px;
+    }
+
+    body {
+      font-family:'IBM Plex Sans',sans-serif;
+      background: #050e1f;
+      min-height:100vh;
+      overflow-x:hidden;
+    }
+
+    /* ── Fond animé ── */
+    .bg-animated {
+      position:fixed; inset:0; z-index:0;
+      background: linear-gradient(135deg, #050e1f 0%, #0a1c3c 50%, #0d2455 100%);
+      overflow:hidden;
+    }
+    .bg-animated::before {
+      content:'';
+      position:absolute; inset:0;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 30%, rgba(10,46,92,.6) 0%, transparent 70%),
+        radial-gradient(ellipse 60% 80% at 80% 70%, rgba(26,74,138,.4) 0%, transparent 70%);
+    }
+    .orb {
+      position:absolute; border-radius:50%;
+      filter:blur(80px); opacity:.18; animation:float 8s ease-in-out infinite;
+    }
+    .orb-1 { width:500px;height:500px; background:var(--or); top:-100px; right:-100px; animation-delay:0s; }
+    .orb-2 { width:350px;height:350px; background:var(--bleu-clair); bottom:-50px; left:-80px; animation-delay:-3s; }
+    .orb-3 { width:250px;height:250px; background:var(--or-clair); top:50%; left:30%; animation-delay:-5s; }
+    @keyframes float {
+      0%,100%{ transform:translateY(0) scale(1); }
+      50%{ transform:translateY(-30px) scale(1.05); }
+    }
+
+    /* Grid stars effect */
+    .bg-grid {
+      position:absolute; inset:0;
+      background-image: linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+      background-size:50px 50px;
+    }
+
+    /* ── Layout ── */
+    .login-layout {
+      position:relative; z-index:1;
+      min-height:100vh; display:flex;
+    }
+
+    /* ── Colonne gauche ── */
+    .login-left {
+      width:52%; display:flex; flex-direction:column;
+      justify-content:center; align-items:flex-start;
+      padding:4rem 5rem;
+    }
+
+    /* Emblème */
+    .emblem-wrap { display:flex; align-items:center; gap:1.5rem; margin-bottom:3rem; }
+    .emblem-circle {
+      width:72px; height:72px; border-radius:50%;
+      background:linear-gradient(135deg,var(--or),var(--or-clair));
+      display:flex; align-items:center; justify-content:center;
+      font-size:1.8rem; color:var(--bleu-fonce);
+      box-shadow:0 0 40px rgba(212,175,55,.35);
+      flex-shrink:0;
+    }
+    .emblem-text { line-height:1.3; }
+    .emblem-text .pays {
+      font-size:.7rem; font-weight:600; letter-spacing:2px; text-transform:uppercase;
+      color:var(--or); margin-bottom:.2rem;
+    }
+    .emblem-text .ministere {
+      font-size:1rem; font-weight:700; color:#fff;
+    }
+    .emblem-text .garde {
+      font-size:.82rem; color:rgba(255,255,255,.7); font-weight:400;
+    }
+
+    /* Drapeau */
+    .flag-bar {
+      display:flex; gap:3px; margin-bottom:2.5rem;
+      border-radius:3px; overflow:hidden; height:5px; width:120px;
+    }
+    .flag-bar span { flex:1; display:block; }
+    .flag-bar .v { background:var(--vert); }
+    .flag-bar .j { background:var(--jaune); }
+    .flag-bar .r { background:var(--rouge); }
+
+    /* Titre principal */
+    .hero-title {
+      font-family:'Libre Baskerville',serif;
+      font-size:2.6rem; font-weight:700; color:#fff;
+      line-height:1.2; margin-bottom:1rem;
+    }
+    .hero-title .accent { color:var(--or); }
+
+    .hero-desc {
+      font-size:.95rem; color:rgba(255,255,255,.65);
+      line-height:1.7; max-width:420px; margin-bottom:2.5rem;
+    }
+
+    /* Features */
+    .features { display:flex; flex-direction:column; gap:.8rem; }
+    .feature {
+      display:flex; align-items:center; gap:.85rem;
+      padding:.7rem 1rem;
+      background:rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:10px; backdrop-filter:blur(4px);
+      transition:all .2s;
+    }
+    .feature:hover { background:rgba(255,255,255,.09); border-color:rgba(212,175,55,.25); }
+    .feature-icon {
+      width:38px; height:38px; border-radius:9px;
+      background:linear-gradient(135deg,rgba(212,175,55,.25),rgba(212,175,55,.1));
+      display:flex; align-items:center; justify-content:center;
+      color:var(--or); font-size:.95rem; flex-shrink:0;
+    }
+    .feature-text strong { display:block; font-size:.85rem; color:#fff; font-weight:600; }
+    .feature-text span { font-size:.75rem; color:rgba(255,255,255,.5); }
+
+    /* Séparateur vertical */
+    .v-divider {
+      width:1px;
+      background:linear-gradient(to bottom, transparent, rgba(255,255,255,.12) 30%, rgba(255,255,255,.12) 70%, transparent);
+      margin:0;
+    }
+
+    /* ── Colonne droite (formulaire) ── */
+    .login-right {
+      flex:1; display:flex; align-items:center; justify-content:center;
+      padding:2rem 3rem;
+    }
+
+    .login-card {
+      background:rgba(255,255,255,.97);
+      border-radius:20px;
+      padding:2.5rem 2.75rem;
+      width:100%; max-width:420px;
+      box-shadow:0 30px 80px rgba(0,0,0,.4), 0 0 0 1px rgba(255,255,255,.05);
+    }
+
+    .card-header-area { text-align:center; margin-bottom:2rem; }
+    .card-header-area .card-icon {
+      width:56px; height:56px; border-radius:14px;
+      background:linear-gradient(135deg,var(--bleu),var(--bleu-clair));
+      display:flex; align-items:center; justify-content:center;
+      font-size:1.3rem; color:#fff; margin:0 auto .9rem;
+      box-shadow:0 8px 20px rgba(10,46,92,.35);
+    }
+    .card-header-area h2 {
+      font-family:'Libre Baskerville',serif;
+      font-size:1.6rem; font-weight:700;
+      color:var(--bleu-fonce); margin-bottom:.3rem;
+    }
+    .card-header-area p { font-size:.83rem; color:var(--gris); }
+
+    /* Alert */
+    .alert-custom {
+      display:flex; align-items:center; gap:.6rem;
+      padding:.7rem 1rem; border-radius:9px; font-size:.82rem;
+      margin-bottom:1.25rem;
+    }
+    .alert-danger-custom { background:#fff5f5; border:1px solid #f5c6cb; color:#842029; }
+    .alert-success-custom { background:#f0fff4; border:1px solid #a5d6a7; color:#155724; }
+    .alert-info-custom { background:#e3f2fd; border:1px solid #90caf9; color:#0c5460; }
+
+    /* Champs */
+    .field-group { margin-bottom:1.2rem; }
+    .field-group label {
+      display:flex; align-items:center; gap:.4rem;
+      font-size:.78rem; font-weight:700; color:#3a4a5c;
+      margin-bottom:.45rem; letter-spacing:.2px;
+    }
+    .field-group label i { color:var(--bleu); width:14px; text-align:center; }
+
+    .field-input-wrap { position:relative; }
+    .field-input {
+      width:100%; padding:.7rem 1rem .7rem 2.75rem;
+      border:1.5px solid var(--border);
+      border-radius:var(--radius);
+      font-size:.9rem; font-family:inherit;
+      background:#fff; color:#1a1a2e;
+      transition:all .2s;
+    }
+    .field-input:focus {
+      outline:none; border-color:var(--bleu);
+      box-shadow:0 0 0 3px rgba(10,46,92,.1);
+    }
+    .field-input::placeholder { color:#b0bec5; }
+    .field-icon {
+      position:absolute; left:.85rem; top:50%; transform:translateY(-50%);
+      color:#b0bec5; font-size:.85rem; pointer-events:none;
+      transition:color .2s;
+    }
+    .field-input:focus + .field-icon { color:var(--bleu); }
+    .field-icon { pointer-events:none; }
+
+    /* Eye toggle */
+    .eye-toggle {
+      position:absolute; right:.85rem; top:50%; transform:translateY(-50%);
+      background:none; border:none; color:var(--gris);
+      cursor:pointer; padding:0; font-size:.85rem;
+    }
+    .eye-toggle:hover { color:var(--bleu); }
+    .pwd-wrap .field-input { padding-right:2.5rem; }
+
+    /* Bouton connexion */
+    .btn-login {
+      width:100%; padding:.8rem;
+      background:linear-gradient(135deg,var(--bleu),var(--bleu-clair));
+      color:#fff; border:none; border-radius:var(--radius);
+      font-size:.95rem; font-weight:700; font-family:inherit;
+      cursor:pointer; transition:all .2s;
+      display:flex; align-items:center; justify-content:center; gap:.6rem;
+      margin-top:.5rem; box-shadow:0 4px 15px rgba(10,46,92,.35);
+    }
+    .btn-login:hover { transform:translateY(-2px); box-shadow:0 8px 25px rgba(10,46,92,.45); }
+    .btn-login:active { transform:translateY(0); }
+    .btn-login.loading { opacity:.7; cursor:wait; }
+    .btn-login .spinner { display:none; }
+    .btn-login.loading .spinner { display:inline-block; }
+    .btn-login.loading .btn-txt { display:none; }
+
+    /* Comptes démo */
+    .demo-section { margin-top:1.5rem; padding-top:1.25rem; border-top:1px solid var(--border); }
+    .demo-title {
+      font-size:.72rem; font-weight:700; color:var(--gris);
+      text-transform:uppercase; letter-spacing:.8px;
+      text-align:center; margin-bottom:.75rem;
+    }
+    .demo-grid { display:grid; grid-template-columns:1fr 1fr; gap:.5rem; }
+    .demo-btn {
+      display:flex; align-items:center; gap:.5rem;
+      padding:.5rem .7rem;
+      background:#f8fafc; border:1.5px solid var(--border);
+      border-radius:8px; cursor:pointer;
+      transition:all .15s; text-align:left;
+    }
+    .demo-btn:hover { border-color:var(--bleu); background:#eef3ff; }
+    .demo-btn .demo-icon {
+      width:28px; height:28px; border-radius:6px;
+      display:flex; align-items:center; justify-content:center;
+      font-size:.8rem; flex-shrink:0;
+    }
+    .demo-admin .demo-icon { background:#e3f2fd; color:var(--bleu); }
+    .demo-user .demo-icon { background:#e8f5e9; color:#1b5e20; }
+    .demo-btn strong { display:block; font-size:.75rem; color:#1a1a2e; font-weight:700; }
+    .demo-btn small { font-size:.68rem; color:var(--gris); }
+
+    /* Footer card */
+    .card-footer-area {
+      text-align:center; margin-top:1.5rem;
+      font-size:.72rem; color:var(--gris);
+    }
+    .card-footer-area a { color:var(--bleu); text-decoration:none; }
+
+    /* Footer gauche */
+    .left-footer {
+      margin-top:auto; padding-top:2rem;
+      font-size:.72rem; color:rgba(255,255,255,.3);
+    }
+
+    /* Responsive */
+    @media(max-width:900px) {
+      .login-left { display:none; }
+      .login-right { padding:1.5rem; }
+      .login-card { padding:2rem 1.75rem; }
+    }
+    @media(max-width:480px) {
+      .login-right { padding:1rem; }
+      .demo-grid { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Fond animé -->
+<div class="bg-animated">
+  <div class="bg-grid"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<div class="login-layout">
+
+  <!-- ═══ COLONNE GAUCHE ═══ -->
+  <div class="login-left">
+
+    <!-- Emblème -->
+    <div class="emblem-wrap">
+      <div class="emblem-circle">
+        <i class="fas fa-balance-scale"></i>
+      </div>
+      <div class="emblem-text">
+        <div class="pays">République du Sénégal</div>
+        <div class="ministere">Ministère de la Justice</div>
+        <div class="garde">Garde des Sceaux</div>
+      </div>
+    </div>
+
+    <!-- Drapeau -->
+    <div class="flag-bar">
+      <span class="v"></span><span class="j"></span><span class="r"></span>
+    </div>
+
+    <!-- Titre héro -->
+    <h1 class="hero-title">
+      Plateforme de<br>
+      <span class="accent">Saisie</span> des<br>
+      Bénéficiaires Effectifs
+    </h1>
+
+    <p class="hero-desc">
+      Système officiel de déclaration, de gestion et de consultation des bénéficiaires effectifs des entités assujetties, conformément aux dispositions légales de la République du Sénégal.
+    </p>
+
+    <!-- Features -->
+    <div class="features">
+      <div class="feature">
+        <div class="feature-icon"><i class="fas fa-shield-alt"></i></div>
+        <div class="feature-text">
+          <strong>Accès sécurisé</strong>
+          <span>Authentification et contrôle des rôles</span>
+        </div>
+      </div>
+      <div class="feature">
+        <div class="feature-icon"><i class="fas fa-database"></i></div>
+        <div class="feature-text">
+          <strong>Base de données nationale</strong>
+          <span>Registre centralisé et permanent</span>
+        </div>
+      </div>
+      <div class="feature">
+        <div class="feature-icon"><i class="fas fa-file-export"></i></div>
+        <div class="feature-text">
+          <strong>Export & Reporting</strong>
+          <span>Extraction Excel des données déclarées</span>
+        </div>
+      </div>
+      <div class="feature">
+        <div class="feature-icon"><i class="fas fa-certificate"></i></div>
+        <div class="feature-text">
+          <strong>Conforme ITIE</strong>
+          <span>Initiative pour la Transparence dans les Industries Extractives</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="left-footer mt-4">
+      Un Peuple · Un But · Une Foi &nbsp;|&nbsp; © 2025 Ministère de la Justice, Garde des Sceaux
+    </div>
+  </div>
+
+  <!-- Séparateur vertical -->
+  <div class="v-divider"></div>
+
+  <!-- ═══ COLONNE DROITE (Formulaire) ═══ -->
+  <div class="login-right">
+    <div class="login-card">
+
+      <div class="card-header-area">
+        <div class="card-icon"><i class="fas fa-sign-in-alt"></i></div>
+        <h2>Connexion</h2>
+        <p>Identifiez-vous pour accéder à la plateforme</p>
+      </div>
+
+      <!-- Alertes flash -->
+      {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert-custom {{ 'alert-danger-custom' if category == 'error' else 'alert-success-custom' if category == 'success' else 'alert-info-custom' }}">
+          <i class="fas fa-{{ 'exclamation-circle' if category == 'error' else 'check-circle' if category == 'success' else 'info-circle' }}"></i>
+          <span>{{ message }}</span>
+        </div>
+        {% endfor %}
+      {% endif %}
+      {% endwith %}
+
+      <form method="POST" action="{{ url_for('login') }}" id="login-form" novalidate>
+
+        <div class="field-group">
+          <label for="email">
+            <i class="fas fa-envelope"></i> Adresse email
+          </label>
+          <div class="field-input-wrap">
+            <input type="email" id="email" name="email" class="field-input"
+              placeholder="votre.email@justice.sn"
+              required autocomplete="email">
+            <i class="fas fa-envelope field-icon"></i>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="password">
+            <i class="fas fa-lock"></i> Mot de passe
+          </label>
+          <div class="field-input-wrap pwd-wrap">
+            <input type="password" id="password" name="password" class="field-input"
+              placeholder="••••••••" required autocomplete="current-password">
+            <i class="fas fa-lock field-icon"></i>
+            <button type="button" class="eye-toggle" onclick="togglePwd()" tabindex="-1">
+              <i class="fas fa-eye" id="eye-icon"></i>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-login" id="login-btn">
+          <span class="btn-txt"><i class="fas fa-sign-in-alt"></i> Se connecter</span>
+          <span class="spinner"><i class="fas fa-spinner fa-spin"></i> Connexion...</span>
+        </button>
+      </form>
+
+      <!-- Comptes démo -->
+      <div class="demo-section">
+        <div class="demo-title"><i class="fas fa-flask me-1"></i> Comptes de démonstration</div>
+        <div class="demo-grid">
+          <button class="demo-btn demo-admin" onclick="fillLogin('admin@justice.sn','Admin@2024')">
+            <div class="demo-icon"><i class="fas fa-user-shield"></i></div>
+            <div>
+              <strong>Administrateur</strong>
+              <small>admin@justice.sn</small>
+            </div>
+          </button>
+          <button class="demo-btn demo-user" onclick="fillLogin('user@justice.sn','User@2024')">
+            <div class="demo-icon"><i class="fas fa-user"></i></div>
+            <div>
+              <strong>Utilisateur</strong>
+              <small>user@justice.sn</small>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <div class="card-footer-area">
+        <i class="fas fa-lock me-1"></i>
+        Connexion sécurisée — Données chiffrées
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  function togglePwd() {
+    const p = document.getElementById('password');
+    const i = document.getElementById('eye-icon');
+    p.type = p.type === 'password' ? 'text' : 'password';
+    i.className = p.type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
+  }
+
+  function fillLogin(email, pwd) {
+    document.getElementById('email').value = email;
+    document.getElementById('password').value = pwd;
+    document.getElementById('email').focus();
+  }
+
+  document.getElementById('login-form').addEventListener('submit', function() {
+    const btn = document.getElementById('login-btn');
+    btn.classList.add('loading');
+    btn.disabled = true;
+  });
+
+  // Animer les orbes au mouvement souris
+  document.addEventListener('mousemove', function(e) {
+    const x = e.clientX / window.innerWidth;
+    const y = e.clientY / window.innerHeight;
+    document.querySelectorAll('.orb').forEach((orb, i) => {
+      const factor = (i + 1) * 15;
+      orb.style.transform = `translate(${(x - .5) * factor}px, ${(y - .5) * factor}px)`;
+    });
+  });
+</script>
+</body>
+</html>
